@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mathe-Spiel</title>
+    <style>
+      body {
+        margin: 0;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        font-family: Arial, sans-serif;
+        background: #f0f8ff;
+      }
+
+      #question {
+        position: absolute;
+        top: 40%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 48px;
+        font-weight: bold;
+        padding: 20px 40px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+      }
+
+      .answer {
+        position: absolute;
+        padding: 15px 30px;
+        background: #ffcc00;
+        border: 2px solid #444;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 28px;
+        font-weight: bold;
+        transition: 0.2s;
+      }
+
+      .answer:hover {
+        transform: scale(1.1);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="question">?</div>
+
+    <script>
+      function generateQuestion() {
+        const a = Math.floor(Math.random() * 10) + 1;
+        const b = Math.floor(Math.random() * 10) + 1;
+
+        const multiply = Math.random() < 0.5;
+
+        let questionText;
+        let solution;
+
+        if (multiply) {
+          questionText = `${a} · ${b}`;
+          solution = a * b;
+        } else {
+          const result = a;
+          const divisor = b;
+          const dividend = a * b;
+
+          questionText = `${dividend} : ${divisor}`;
+          solution = result;
+        }
+
+        return { questionText, solution };
+      }
+
+      function placeButtonAwayFromQuestion(btn) {
+        const questionBox = document
+          .getElementById("question")
+          .getBoundingClientRect();
+
+        let x, y;
+        let bw = 140;
+        let bh = 70;
+
+        let safe = false;
+
+        while (!safe) {
+          x = Math.random() * (window.innerWidth - bw);
+          y = Math.random() * (window.innerHeight - bh);
+
+          const overlap =
+            x < questionBox.right &&
+            x + bw > questionBox.left &&
+            y < questionBox.bottom &&
+            y + bh > questionBox.top;
+
+          if (!overlap) safe = true;
+        }
+
+        btn.style.left = x + "px";
+        btn.style.top = y + "px";
+      }
+
+      function startGame() {
+        document.querySelectorAll(".answer").forEach((e) => e.remove());
+
+        const data = generateQuestion();
+
+        const qElem = document.getElementById("question");
+        qElem.textContent = data.questionText;
+
+        const correct = data.solution;
+
+        const answers = new Set([correct]);
+        while (answers.size < 5) {
+          answers.add(Math.floor(Math.random() * 100) + 1);
+        }
+
+        const ansArray = Array.from(answers).sort(() => Math.random() - 0.5);
+
+        ansArray.forEach((value) => {
+          const btn = document.createElement("button");
+          btn.className = "answer";
+          btn.textContent = value;
+
+          placeButtonAwayFromQuestion(btn);
+
+          btn.addEventListener("click", () => {
+            if (value === correct) {
+              startGame();
+            } else {
+              btn.remove();
+            }
+          });
+          document.body.appendChild(btn);
+        });
+      }
+
+      window.addEventListener("load", startGame);
+    </script>
+  </body>
+</html>
